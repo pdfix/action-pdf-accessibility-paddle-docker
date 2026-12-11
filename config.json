@@ -50,13 +50,6 @@
                     ]
                 },
                 {
-                    "title": "Rendering Zoom Level",
-                    "name": "zoom",
-                    "desc": "Pages are provided as images that are rendered using this zoom level, from 1.0 to 4.0.",
-                    "type": "float",
-                    "value": "2.0"
-                },
-                {
                     "title": "Process Formulas",
                     "name": "process_formula",
                     "desc": "Use Paddle Formula model to process formulas in the document",
@@ -69,6 +62,13 @@
                     "desc": "Use Paddle Table models to process tables in the document",
                     "type": "bool",
                     "value": true
+                },
+                {
+                    "title": "Rendering Zoom Level",
+                    "name": "zoom",
+                    "desc": "Pages are provided as images that are rendered using this zoom level, from 1.0 to 4.0.",
+                    "type": "float",
+                    "value": "2.0"
                 },
                 {
                     "title": "Threshold Paragraph Title",
@@ -329,18 +329,18 @@
                     ]
                 },
                 {
-                    "title": "Rendering Zoom Level",
-                    "name": "zoom",
-                    "desc": "Pages are provided as images that are rendered using this zoom level, from 1.0 to 4.0.",
-                    "type": "float",
-                    "value": "2.0"
-                },
-                {
                     "title": "Process Tables",
                     "name": "process_table",
                     "desc": "Use Paddle Table models to process tables in the document",
                     "type": "bool",
                     "value": true
+                },
+                {
+                    "title": "Rendering Zoom Level",
+                    "name": "zoom",
+                    "desc": "Pages are provided as images that are rendered using this zoom level, from 1.0 to 4.0.",
+                    "type": "float",
+                    "value": "2.0"
                 },
                 {
                     "title": "Threshold Paragraph Title",

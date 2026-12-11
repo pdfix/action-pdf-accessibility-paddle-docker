@@ -4,16 +4,16 @@
         "value": "PP-DocLayout-L"
     },
     {
-        "name": "zoom",
-        "value": "2.0"
-    },
-    {
         "name": "process_formula",
         "value": true
     },
     {
         "name": "process_table",
         "value": true
+    },
+    {
+        "name": "zoom",
+        "value": "2.0"
     },
     {
         "name": "threshold_paragraph_title",

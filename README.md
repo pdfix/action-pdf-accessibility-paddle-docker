@@ -64,10 +64,12 @@ docker run --rm -v "$(pwd)":/data -w /data pdfix/pdf-accessibility-paddle:latest
 
 | Name | Command | Value (PDFix Desktop default) | Description |
 |---|---|---|---|
+| `tag_names` | `mathml` PDF → PDF | ECMAScript regex of tag names, or a template `tag_update` object (`Formula`) | Tags to process |
+| `overwrite` | `mathml` PDF → PDF | `true` or `false` (`false`) | Replace an existing MathML associated file whose file name contains `mathml-3` |
 | `model` | `tag`, `template` | `PP-DocLayout-L` or `RT-DETR-H_layout_17cls` (`PP-DocLayout-L`) | Layout model |
-| `zoom` | `tag`, `template` | Number or text, range **1.0–4.0** (`2.0`) | Page render zoom |
 | `process_formula` | `tag` | `true` or `false` (`true`) | Process formulas |
 | `process_table` | `tag`, `template` | `true` or `false` (`true`) | Process tables |
+| `zoom` | `tag`, `template` | Number or text, range **1.0–4.0** (`2.0`) | Page render zoom |
 | `threshold_paragraph_title` | `tag`, `template` | Number or text (`0.3`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
 | `threshold_image` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
 | `threshold_text` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
@@ -91,8 +93,6 @@ docker run --rm -v "$(pwd)":/data -w /data pdfix/pdf-accessibility-paddle:latest
 | `threshold_header_image` | `tag`, `template` | Number or text (`0.3`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
 | `threshold_footer_image` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
 | `threshold_aside_text` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
-| `tag_names` | `mathml` PDF → PDF | ECMAScript regex of tag names, or a template `tag_update` object (`Formula`) | Tags to process |
-| `overwrite` | `mathml` PDF → PDF | `true` or `false` (`false`) | Replace an existing MathML associated file whose file name contains `mathml-3` |
 
 Examples with the defaults: `examples/params_tag.json`, `examples/params_template.json` and `examples/params_mathml.json`. Use `".*"` in `tag_names` to match all tags. The image → XML mode of `mathml` needs no params.
 
