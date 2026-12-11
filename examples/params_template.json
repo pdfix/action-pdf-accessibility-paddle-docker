@@ -1,0 +1,106 @@
+[
+    {
+        "name": "model",
+        "value": "PP-DocLayout-L"
+    },
+    {
+        "name": "zoom",
+        "value": "2.0"
+    },
+    {
+        "name": "process_table",
+        "value": true
+    },
+    {
+        "name": "threshold_paragraph_title",
+        "value": "0.3"
+    },
+    {
+        "name": "threshold_image",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_text",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_number",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_abstract",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_content",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_figure_title",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_formula",
+        "value": "0.3"
+    },
+    {
+        "name": "threshold_table",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_table_title",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_reference",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_doc_title",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_footnote",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_header",
+        "value": "0.3"
+    },
+    {
+        "name": "threshold_algorithm",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_footer",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_seal",
+        "value": "0.3"
+    },
+    {
+        "name": "threshold_chart_title",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_chart",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_formula_number",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_header_image",
+        "value": "0.3"
+    },
+    {
+        "name": "threshold_footer_image",
+        "value": "0.5"
+    },
+    {
+        "name": "threshold_aside_text",
+        "value": "0.5"
+    }
+]

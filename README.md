@@ -45,45 +45,7 @@ docker run --rm -v "$(pwd)":/data -w /data pdfix/pdf-accessibility-paddle:latest
 | `--password` | no | String (default: empty) | Password to open a password-protected PDF |
 | `--name` | no | String (PDFix account license name) | PDFix license name |
 | `--key` | no | String (PDFix account license key) | PDFix license key |
-| `--model` | no | `PP-DocLayout-L` or `RT-DETR-H_layout_17cls` (default: `PP-DocLayout-L`) | Layout model |
-| `--zoom` | no | Float, range **1.0–4.0** (default **2.0**) | Page render zoom |
-| `--process_table` | no | Boolean string (default: `true`) | Process tables |
-
-### `tag` only
-
-| Option | Required | Type / expected value | Description |
-|---|:---:|---|---|
-| `--process_formula` | no | Boolean string (default: `true`) | Process formulas |
-
-### Threshold options (`tag` / `template`)
-
-Each value is clamped to **0.05–0.95**; a clamped value is logged as a warning.
-
-| Option | Default | Type / expected value |
-|---|:---:|---|
-| `--threshold_paragraph_title` | 0.3 | Float |
-| `--threshold_image` | 0.5 | Float |
-| `--threshold_text` | 0.5 | Float |
-| `--threshold_number` | 0.5 | Float |
-| `--threshold_abstract` | 0.5 | Float |
-| `--threshold_content` | 0.5 | Float |
-| `--threshold_figure_title` | 0.5 | Float |
-| `--threshold_formula` | 0.3 | Float |
-| `--threshold_table` | 0.5 | Float |
-| `--threshold_table_title` | 0.5 | Float |
-| `--threshold_reference` | 0.5 | Float |
-| `--threshold_doc_title` | 0.5 | Float |
-| `--threshold_footnote` | 0.5 | Float |
-| `--threshold_header` | 0.3 | Float |
-| `--threshold_algorithm` | 0.5 | Float |
-| `--threshold_footer` | 0.5 | Float |
-| `--threshold_seal` | 0.3 | Float |
-| `--threshold_chart_title` | 0.5 | Float |
-| `--threshold_chart` | 0.5 | Float |
-| `--threshold_formula_number` | 0.5 | Float |
-| `--threshold_header_image` | 0.3 | Float |
-| `--threshold_footer_image` | 0.5 | Float |
-| `--threshold_aside_text` | 0.5 | Float |
+| `--params` | yes | Path to a `.json` file | Model, zoom, processing and thresholds (see [Params JSON](#params-json)) |
 
 ### `mathml`
 
@@ -92,50 +54,55 @@ Each value is clamped to **0.05–0.95**; a clamped value is logged as a warning
 | `--input`, `-i` | yes | Path to `.pdf` or supported image file | Input |
 | `--output`, `-o` | yes | Path to `.pdf` or `.xml` matching mode | Output |
 | `--password` | no | String (default: empty) | Password to open a password-protected PDF |
-| `--params` | for PDF → PDF | Path to a `.json` file | Tag filter parameters (see [Params JSON](#params-json)) |
-| `--overwrite` | no | Boolean string (default: `false`) | PDF → PDF only: replace an existing MathML associated file whose file name contains `mathml-3` |
+| `--params` | for PDF → PDF | Path to a `.json` file | `tag_names` and `overwrite` (see [Params JSON](#params-json)) |
 | `--name` | no | String (PDFix license); use for PDF → PDF without watermarks | PDFix license name |
 | `--key` | no | String (PDFix license); use for PDF → PDF without watermarks | PDFix license key |
 
-Default tag filter when `--params` is omitted: `Formula`.
-
 ## Params JSON
 
-`--params` points to a JSON array of parameter objects. Each object has at least `name` and `value`; the CLI reads those fields to decide which tags to process (PDF → PDF `mathml` only).
+`--params` points to a JSON array of parameter objects, as PDFix Desktop writes it. Each object has at least `name` and `value`; all params of the command are required.
 
-### `tag_names`
+| Name | Command | Value (PDFix Desktop default) | Description |
+|---|---|---|---|
+| `model` | `tag`, `template` | `PP-DocLayout-L` or `RT-DETR-H_layout_17cls` (`PP-DocLayout-L`) | Layout model |
+| `zoom` | `tag`, `template` | Number or text, range **1.0–4.0** (`2.0`) | Page render zoom |
+| `process_formula` | `tag` | `true` or `false` (`true`) | Process formulas |
+| `process_table` | `tag`, `template` | `true` or `false` (`true`) | Process tables |
+| `threshold_paragraph_title` | `tag`, `template` | Number or text (`0.3`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_image` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_text` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_number` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_abstract` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_content` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_figure_title` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_formula` | `tag`, `template` | Number or text (`0.3`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_table` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_table_title` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_reference` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_doc_title` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_footnote` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_header` | `tag`, `template` | Number or text (`0.3`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_algorithm` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_footer` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_seal` | `tag`, `template` | Number or text (`0.3`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_chart_title` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_chart` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_formula_number` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_header_image` | `tag`, `template` | Number or text (`0.3`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_footer_image` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `threshold_aside_text` | `tag`, `template` | Number or text (`0.5`) | Detection threshold, clamped to **0.05–0.95**; a clamped value is logged as a warning |
+| `tag_names` | `mathml` PDF → PDF | ECMAScript regex of tag names, or a template `tag_update` object (`Formula`) | Tags to process |
+| `overwrite` | `mathml` PDF → PDF | `true` or `false` (`false`) | Replace an existing MathML associated file whose file name contains `mathml-3` |
 
-`tag_names` is an ECMAScript regular expression matching tag names, or a template `tag_update` object.
-
-Example (`examples/params_mathml.json`) — match `Formula` tags:
-
-```json
-[
-    {
-        "title": "Tags",
-        "desc": "Specify the tags using a ECMAScript regular expression or define them by template tag_update",
-        "name": "tag_names",
-        "type": "tag",
-        "value": "Formula",
-        "values": [
-            {
-                "desc": "All tags",
-                "value": ".*"
-            }
-        ]
-    }
-]
-```
-
-Use `"value": ".*"` to match all tags.
+Examples with the defaults: `examples/params_tag.json`, `examples/params_template.json` and `examples/params_mathml.json`. Use `".*"` in `tag_names` to match all tags. The image → XML mode of `mathml` needs no params.
 
 ## How it works
 
 - **Existing tags are replaced.** `tag` removes the structure tree and all tags of the document, then tags it from the detected layout.
-- **Regions → tags:** text → `P`; every paragraph title → heading `H1` (Paddle gives no heading levels); document title → `Title`; figure, table and chart titles → `Caption`; images and charts → `Figure`; tables keep rows, columns and spans (`--process_table`); formulas → `Formula`; headers, footers, header and footer images, page numbers, aside text and seals → artifacts.
-- **Formulas:** `tag` with `--process_formula` and `mathml` add the recognized formula as MathML 3 associated file (AF) to each `Formula` tag: file `mathml-3.xml`, AFRelationship `Supplement`, subtype `application/mathml+xml`, created by PDFix SDK like in PDFix Desktop. The MathML is wrapped in `semantics` with the annotation `Generated by Paddle`. `Formula` tags get no alternate text. When no formula is recognized, the existing MathML is kept and a warning is logged. The image mode fails with error 31 only when nothing is recognized; a blank image can still give a formula such as `=`.
+- **Regions → tags:** text → `P`; every paragraph title → heading `H1` (Paddle gives no heading levels); document title → `Title`; figure, table and chart titles → `Caption`; images and charts → `Figure`; tables keep rows, columns and spans (`process_table`); formulas → `Formula`; headers, footers, header and footer images, page numbers, aside text and seals → artifacts.
+- **Formulas:** `tag` with `process_formula` and `mathml` add the recognized formula as MathML 3 associated file (AF) to each `Formula` tag: file `mathml-3.xml`, AFRelationship `Supplement`, subtype `application/mathml+xml`, created by PDFix SDK like in PDFix Desktop. The MathML is wrapped in `semantics` with the annotation `Generated by Paddle`. `Formula` tags get no alternate text. When no formula is recognized, the existing MathML is kept and a warning is logged. The image mode fails with error 31 only when nothing is recognized; a blank image can still give a formula such as `=`.
 - **Rendering:** pages (and formulas for `mathml`, at zoom 1) are rendered as JPG files `paddle_page_<n>.jpg` / `formula_<id>.jpg` into the working folder and deleted after they are read.
-- **Checks before processing:** output extension (16) and folder (13), input (14 / 15), zoom (17), params (12), then the license.
+- **Checks before processing:** output extension (16) and folder (13), input (14 / 15), params (11 / 12) and zoom (17), then the license.
 
 ## Exit codes
 
@@ -163,14 +130,14 @@ Tag a PDF:
 ```bash
 docker run --rm -v "$(pwd)":/data -w /data pdfix/pdf-accessibility-paddle:latest \
   tag --name "${LICENSE_NAME}" --key "${LICENSE_KEY}" \
-  -i /data/input.pdf -o /data/tagged.pdf --zoom 3.0 --process_formula false --threshold_text 0.6
+  -i /data/input.pdf -o /data/tagged.pdf --params /data/params_tag.json
 ```
 
 Create a layout template JSON:
 
 ```bash
 docker run --rm -v "$(pwd)":/data -w /data pdfix/pdf-accessibility-paddle:latest \
-  template -i /data/input.pdf -o /data/template.json --zoom 3.0 --threshold_text 0.6
+  template -i /data/input.pdf -o /data/template.json --params /data/params_template.json
 ```
 
 MathML for Formula tags in a PDF:

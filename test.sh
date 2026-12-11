@@ -55,7 +55,7 @@ else
 fi
 
 info "Test #03: Run autotag"
-docker run --rm $PLATFORM -v $(pwd):/data -w /data $DOCKER_IMAGE tag -i examples/air_quality.pdf -o $TEMPORARY_DIRECTORY/air_quality-tagged.pdf > /dev/null
+docker run --rm $PLATFORM -v $(pwd):/data -w /data $DOCKER_IMAGE tag -i examples/air_quality.pdf -o $TEMPORARY_DIRECTORY/air_quality-tagged.pdf --params examples/params_tag.json > /dev/null
 if [ -f "$(pwd)/$TEMPORARY_DIRECTORY/air_quality-tagged.pdf" ]; then
     success "passed"
 else
@@ -64,7 +64,7 @@ else
 fi
 
 info "Test #04: Run create template"
-docker run --rm $PLATFORM -v $(pwd):/data -w /data $DOCKER_IMAGE template -i examples/air_quality.pdf -o $TEMPORARY_DIRECTORY/air_quality.json > /dev/null
+docker run --rm $PLATFORM -v $(pwd):/data -w /data $DOCKER_IMAGE template -i examples/air_quality.pdf -o $TEMPORARY_DIRECTORY/air_quality.json --params examples/params_template.json > /dev/null
 if [ -f "$(pwd)/$TEMPORARY_DIRECTORY/air_quality.json" ]; then
     success "passed"
 else

@@ -22,6 +22,7 @@ from exceptions import (
     ArgumentInputNotPdfException,
     ArgumentOutputExtensionException,
     ArgumentOutputFolderNotExistsException,
+    ArgumentParamsException,
     ArgumentZoomException,
     ExpectedException,
     InvalidRegexOrTemplateException,
@@ -33,27 +34,7 @@ from params_parser import ParamsParser
 
 logger: logging.Logger = get_logger("app_logger")
 
-DEFAULT_TAGS_MATHML: str = "Formula"
-
-
-def str2bool(value: Any) -> bool:
-    """
-    Helper function to convert argument to boolean.
-
-    Args:
-        value (Any): The value to convert to boolean.
-
-    Returns:
-        Parsed argument as boolean.
-    """
-    if isinstance(value, bool):
-        return value
-    if value.lower() in ("yes", "true", "t", "1"):
-        return True
-    elif value.lower() in ("no", "false", "f", "0"):
-        return False
-    else:
-        raise ValueError("Boolean value expected.")
+LAYOUT_MODELS: tuple[str, ...] = ("PP-DocLayout-L", "RT-DETR-H_layout_17cls")
 
 
 def clamp(value: float, min_value: float, max_value: float) -> float:
@@ -77,6 +58,7 @@ def set_arguments(
     required_output: bool = True,
     input_file_type: str = "PDF",
     output_file_type: str = "PDF",
+    params_help: str = "",
 ) -> None:
     """
     Set arguments for the parser based on the provided names and options.
@@ -87,6 +69,7 @@ def set_arguments(
         required_output (bool): Whether the output argument is required. Defaults to True.
         input_file_type (str): The type of input file being processed. Defaults to "PDF".
         output_file_type (str): The type of output file being created. Defaults to "PDF".
+        params_help (str): Help shown for --params argument. Defaults to "".
     """
     for name in names:
         match name:
@@ -94,14 +77,6 @@ def set_arguments(
                 parser.add_argument("--input", "-i", type=str, required=True, help=f"The input {input_file_type} file.")
             case "key":
                 parser.add_argument("--key", type=str, default="", nargs="?", help="PDFix license key.")
-            case "model":
-                parser.add_argument(
-                    "--model",
-                    type=str,
-                    choices=["PP-DocLayout-L", "RT-DETR-H_layout_17cls"],
-                    default="PP-DocLayout-L",
-                    help="Choose which paddle model to use: PP-DocLayout-L or RT-DETR-H_layout_17cls.",
-                )
             case "name":
                 parser.add_argument("--name", type=str, default="", nargs="?", help="PDFix license name.")
             case "output":
@@ -113,204 +88,7 @@ def set_arguments(
                     "--password", type=str, default="", help="Password to open a password-protected PDF document."
                 )
             case "params":
-                parser.add_argument(
-                    "--params",
-                    type=str,
-                    required=False,
-                    help="Path to JSON file with tag filter parameters (required for PDF → PDF).",
-                )
-            case "overwrite":
-                parser.add_argument(
-                    "--overwrite",
-                    type=str2bool,
-                    default=False,
-                    help=(
-                        "Overwrite existing MathML associated file for the current version "
-                        "(PDF → PDF only). Default is false."
-                    ),
-                )
-            case "process_formula":
-                parser.add_argument(
-                    "--process_formula",
-                    type=str2bool,
-                    default=True,
-                    help="Process formulas in the PDF document using formula model. Default is True.",
-                )
-            case "process_table":
-                parser.add_argument(
-                    "--process_table",
-                    type=str2bool,
-                    default=True,
-                    help="Process tables in the PDF document using table models. Default is True.",
-                )
-            case "threshold_paragraph_title":  # "0"
-                parser.add_argument(
-                    "--threshold_paragraph_title",
-                    type=float,
-                    default=0.3,
-                    help="Threshold for paragraph title. Value between 0.0 and 1.0. Default is 0.3.",
-                )
-            case "threshold_image":  # "1"
-                parser.add_argument(
-                    "--threshold_image",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for image. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_text":  # "2"
-                parser.add_argument(
-                    "--threshold_text",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for text. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_number":  # "3"
-                parser.add_argument(
-                    "--threshold_number",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for number. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_abstract":  # "4"
-                parser.add_argument(
-                    "--threshold_abstract",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for abstract. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_content":  # "5"
-                parser.add_argument(
-                    "--threshold_content",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for content. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_figure_title":  # "6"
-                parser.add_argument(
-                    "--threshold_figure_title",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for figure title. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_formula":  # "7"
-                parser.add_argument(
-                    "--threshold_formula",
-                    type=float,
-                    default=0.3,
-                    help="Threshold for formula. Value between 0.0 and 1.0. Default is 0.3.",
-                )
-            case "threshold_table":  # "8"
-                parser.add_argument(
-                    "--threshold_table",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for table. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_table_title":  # "9"
-                parser.add_argument(
-                    "--threshold_table_title",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for table title. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_reference":  # "10"
-                parser.add_argument(
-                    "--threshold_reference",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for reference. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_doc_title":  # "11"
-                parser.add_argument(
-                    "--threshold_doc_title",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for doc title. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_footnote":  # "12"
-                parser.add_argument(
-                    "--threshold_footnote",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for footnote. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_header":  # "13"
-                parser.add_argument(
-                    "--threshold_header",
-                    type=float,
-                    default=0.3,
-                    help="Threshold for header. Value between 0.0 and 1.0. Default is 0.3.",
-                )
-            case "threshold_algorithm":  # "14"
-                parser.add_argument(
-                    "--threshold_algorithm",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for algorithm. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_footer":  # "15"
-                parser.add_argument(
-                    "--threshold_footer",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for footer. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_seal":  # "16"
-                parser.add_argument(
-                    "--threshold_seal",
-                    type=float,
-                    default=0.3,
-                    help="Threshold for seal. Value between 0.0 and 1.0. Default is 0.3.",
-                )
-            case "threshold_chart_title":  # "17"
-                parser.add_argument(
-                    "--threshold_chart_title",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for chart title. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_chart":  # "18"
-                parser.add_argument(
-                    "--threshold_chart",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for chart. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_formula_number":  # "19"
-                parser.add_argument(
-                    "--threshold_formula_number",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for formula number. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_header_image":  # "20"
-                parser.add_argument(
-                    "--threshold_header_image",
-                    type=float,
-                    default=0.3,
-                    help="Threshold for header image. Value between 0.0 and 1.0. Default is 0.3.",
-                )
-            case "threshold_footer_image":  # "21"
-                parser.add_argument(
-                    "--threshold_footer_image",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for footer image. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "threshold_aside_text":  # "22"
-                parser.add_argument(
-                    "--threshold_aside_text",
-                    type=float,
-                    default=0.5,
-                    help="Threshold for aside text. Value between 0.0 and 1.0. Default is 0.5.",
-                )
-            case "zoom":
-                parser.add_argument(
-                    "--zoom",
-                    type=float,
-                    default=2.0,
-                    help="Zoom level for the PDF page rendering, from 1.0 to 4.0 (default: 2.0).",
-                )
+                parser.add_argument("--params", type=str, default="", help=params_help)
 
 
 def run_config_subcommand(args) -> None:
@@ -379,15 +157,107 @@ def check_input_image(input_path: str) -> None:
         raise ArgumentInputNotImageException(input_path)
 
 
-def check_zoom(zoom: float) -> None:
+def read_params(params_path: str) -> dict[str, Any]:
     """
-    Check the rendering zoom level.
+    Read the params JSON file into a dictionary of param name and value.
 
     Args:
-        zoom (float): Zoom level for rendering the page.
+        params_path (str): Path to params JSON file; empty when --params was not given.
+
+    Returns:
+        Param values by name.
     """
+    if not params_path:
+        raise ArgumentParamsException("The command needs --params.")
+    params_parser = ParamsParser(params_path, [])
+    params_parser.parse()
+    return params_parser.params
+
+
+def check_regex_or_template(params: dict[str, Any], name: str) -> Any:
+    """
+    Selection of tags from params: regex text or template object.
+
+    Args:
+        params (dict[str, Any]): Params from the params JSON file.
+        name (str): Param name, "tag_names".
+
+    Returns:
+        Regex (str) or template (dict).
+    """
+    try:
+        value: Any = params[name]
+    except KeyError:
+        raise ArgumentParamsException(f"Missing parameter '{name}'.")
+    if not isinstance(value, (str, dict)):
+        raise InvalidRegexOrTemplateException()
+    return value
+
+
+def check_bool(params: dict[str, Any], name: str) -> bool:
+    """
+    On/off value from params.
+
+    Args:
+        params (dict[str, Any]): Params from the params JSON file.
+        name (str): Param name, for example "process_table".
+
+    Returns:
+        Value of the param.
+    """
+    try:
+        value: Any = params[name]
+    except KeyError:
+        raise ArgumentParamsException(f"Missing parameter '{name}'.")
+    # PDFix Desktop writes JSON true/false; text is accepted for params written by hand
+    if isinstance(value, bool):
+        return value
+    if str(value).lower() in ("yes", "true", "t", "1"):
+        return True
+    if str(value).lower() in ("no", "false", "f", "0"):
+        return False
+    raise ArgumentParamsException(f"Parameter '{name}' must be true or false, not '{value}'.")
+
+
+def check_model(params: dict[str, Any]) -> str:
+    """
+    Paddle layout model from params.
+
+    Args:
+        params (dict[str, Any]): Params from the params JSON file.
+
+    Returns:
+        One of the supported layout models.
+    """
+    try:
+        model: str = str(params["model"])
+    except KeyError:
+        raise ArgumentParamsException("Missing parameter 'model'.")
+    if model not in LAYOUT_MODELS:
+        raise ArgumentParamsException(f"Parameter 'model' must be one of {', '.join(LAYOUT_MODELS)}, not '{model}'.")
+    return model
+
+
+def check_zoom(params: dict[str, Any]) -> float:
+    """
+    Zoom level for rendering pages, from params.
+
+    Args:
+        params (dict[str, Any]): Params from the params JSON file.
+
+    Returns:
+        Zoom level from 1.0 to 4.0.
+    """
+    try:
+        # PDFix Desktop writes the value as text ("2.0") or as number when the user changes it
+        zoom: float = float(params["zoom"])
+    except KeyError:
+        raise ArgumentParamsException("Missing parameter 'zoom'.")
+    except (TypeError, ValueError):
+        raise ArgumentParamsException(f"Parameter 'zoom' must be a number, not '{params['zoom']}'.")
     if zoom < 1.0 or zoom > 4.0:
         raise ArgumentZoomException()
+    return zoom
 
 
 # @KA:action pdfix_autotag_paddle
@@ -504,6 +374,12 @@ def check_zoom(zoom: float) -> None:
 # @KA:desc Each region type has its own threshold. Lower it when regions of a type are missed, raise it when other
 # content is wrongly detected as that type. A value outside 0.05 to 0.95 is changed to the nearest limit and the log
 # shows a warning.
+# @KA:logic Parameters
+# @KA:desc PDFix Desktop passes all settings of the action in one parameters file. Every setting must be there and have
+# a valid value; they are checked before the document is processed.
+# @KA:problem "Missing or invalid parameters." (error 12)
+# @KA:solution The parameters from PDFix Desktop could not be read, a setting is missing or has a wrong value; the rest
+# of the message says which. Check the settings of the action and run it again.
 # @KA:logic Existing tags
 # @KA:desc The whole document is tagged from scratch: the old structure tree and all old tags are removed first, nothing
 # of them is kept.
@@ -538,17 +414,21 @@ def check_zoom(zoom: float) -> None:
 def run_autotag_subcommand(args) -> None:
     check_output_file(args.output, (".pdf",), MESSAGE_ARG_OUTPUT_NOT_PDF)
     check_input_pdf(args.input)
-    check_zoom(args.zoom)
-    thresholds = create_threshold_dictionary(args)
+    params: dict[str, Any] = read_params(args.params)
+    model: str = check_model(params)
+    zoom: float = check_zoom(params)
+    process_formula: bool = check_bool(params, "process_formula")
+    process_table: bool = check_bool(params, "process_table")
+    thresholds: dict[int, float] = create_threshold_dictionary(params)
     autotagging_pdf(
         args.name,
         args.key,
         args.input,
         args.output,
-        args.model,
-        args.zoom,
-        args.process_formula,
-        args.process_table,
+        model,
+        zoom,
+        process_formula,
+        process_table,
         thresholds,
         args.password,
     )
@@ -705,6 +585,12 @@ def autotagging_pdf(
 # @KA:desc Each region type has its own threshold. Lower it when regions of a type are missed, raise it when other
 # content is wrongly detected as that type. A value outside 0.05 to 0.95 is changed to the nearest limit and the log
 # shows a warning.
+# @KA:logic Parameters
+# @KA:desc PDFix Desktop passes all settings of the action in one parameters file. Every setting must be there and have
+# a valid value; they are checked before the document is processed.
+# @KA:problem "Missing or invalid parameters." (error 12)
+# @KA:solution The parameters from PDFix Desktop could not be read, a setting is missing or has a wrong value; the rest
+# of the message says which. Check the settings of the action and run it again.
 # @KA:logic Template content
 # @KA:desc The template has one `element_create` rule per page with the detected regions in PDF coordinates, and
 # metadata with the image version, the layout model and the zoom. Formulas are not recognized in the template.
@@ -719,16 +605,19 @@ def autotagging_pdf(
 def run_template_subcommand(args) -> None:
     check_output_file(args.output, (".json",), MESSAGE_ARG_OUTPUT_NOT_JSON)
     check_input_pdf(args.input)
-    check_zoom(args.zoom)
-    thresholds = create_threshold_dictionary(args)
+    params: dict[str, Any] = read_params(args.params)
+    model: str = check_model(params)
+    zoom: float = check_zoom(params)
+    process_table: bool = check_bool(params, "process_table")
+    thresholds: dict[int, float] = create_threshold_dictionary(params)
     create_template_json(
         args.name,
         args.key,
         args.input,
         args.output,
-        args.model,
-        args.zoom,
-        args.process_table,
+        model,
+        zoom,
+        process_table,
         thresholds,
         args.password,
     )
@@ -798,8 +687,8 @@ def create_template_json(
 # @KA:desc Which tags get MathML: a regular expression of tag types (default `Formula`), or a template `tag_update` that
 # selects tags by their properties.
 # @KA:problem "Missing or invalid parameters." (error 12)
-# @KA:solution The parameters from PDFix Desktop could not be read or do not contain **Tags**. Select the tags again and
-# run the action again.
+# @KA:solution The parameters from PDFix Desktop could not be read, a setting is missing or has a wrong value; the rest
+# of the message says which. Check the settings of the action, for example select the tags again, and run it again.
 # @KA:problem "Invalid regex or template. Please check the usage and try again." (error 11)
 # @KA:solution **Tags** is neither a regular expression nor a template. Enter a regular expression such as `Formula`.
 # @KA:problem "Failed to load template file." (error 29)
@@ -860,39 +749,18 @@ def run_mathml_subcommand(args) -> None:
         return
 
     check_input_pdf(args.input)
-    tag_filter: str | Path | dict = resolve_regex_template(getattr(args, "params", None))
-    if isinstance(tag_filter, dict):
+    params: dict[str, Any] = read_params(args.params)
+    tag_names: Any = check_regex_or_template(params, "tag_names")
+    overwrite: bool = check_bool(params, "overwrite")
+    if isinstance(tag_names, dict):
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".json") as template_file:
             with open(template_file.name, "w", encoding="utf-8") as template_file_write:
-                json.dump(tag_filter, template_file_write)
+                json.dump(tag_names, template_file_write)
             formula_to_mathml(
-                args.name, args.key, args.input, args.output, Path(template_file.name), args.overwrite, args.password
+                args.name, args.key, args.input, args.output, Path(template_file.name), overwrite, args.password
             )
     else:
-        formula_to_mathml(args.name, args.key, args.input, args.output, tag_filter, args.overwrite, args.password)
-
-
-def resolve_regex_template(params_path: Optional[str]) -> str | Path | dict:
-    """
-    Resolve tag filter from --params (regex or template) or the default Formula regex.
-
-    Args:
-        params_path (Optional[str]): Path to params JSON, or None.
-
-    Returns:
-        Either a regex string or a template dict.
-    """
-    if not params_path:
-        return DEFAULT_TAGS_MATHML
-
-    params_parser = ParamsParser(params_path, ["tag_names"])
-    params_parser.parse()
-    tag_names: Any = params_parser.params["tag_names"]
-    if isinstance(tag_names, str):
-        return tag_names
-    if isinstance(tag_names, dict):
-        return tag_names
-    raise InvalidRegexOrTemplateException()
+        formula_to_mathml(args.name, args.key, args.input, args.output, tag_names, overwrite, args.password)
 
 
 def formula_to_mathml(
@@ -952,24 +820,30 @@ THRESHOLD_MIN: float = 0.05
 THRESHOLD_MAX: float = 0.95
 
 
-def create_threshold_dictionary(args) -> dict:
+def create_threshold_dictionary(params: dict[str, Any]) -> dict[int, float]:
     """
-    Create a dictionary of threshold values from the provided arguments. Values out of range are clamped and
+    Read all threshold params into a dictionary by Paddle layout class index. Values out of range are clamped and
     the change is logged.
 
     Args:
-        args (argparse.Namespace): Parsed command line arguments.
+        params (dict[str, Any]): Params from the params JSON file.
 
     Returns:
-        dict: Dictionary containing threshold values by Paddle layout class index.
+        Threshold values by Paddle layout class index.
     """
     thresholds: dict[int, float] = {}
     for index, name in enumerate(THRESHOLD_ARGUMENTS):
-        value: float = float(getattr(args, name))
+        try:
+            # PDFix Desktop writes the value as text ("0.5") or as number when the user changes it
+            value: float = float(params[name])
+        except KeyError:
+            raise ArgumentParamsException(f"Missing parameter '{name}'.")
+        except (TypeError, ValueError):
+            raise ArgumentParamsException(f"Parameter '{name}' must be a number, not '{params[name]}'.")
         clamped: float = clamp(value, THRESHOLD_MIN, THRESHOLD_MAX)
         if clamped != value:
             logger.warning(
-                f"--{name} {value} is out of range {THRESHOLD_MIN} to {THRESHOLD_MAX}, using {clamped} instead."
+                f"{name} {value} is out of range {THRESHOLD_MIN} to {THRESHOLD_MAX}, using {clamped} instead."
             )
         thresholds[index] = clamped
     return thresholds
@@ -981,8 +855,6 @@ def main() -> None:
     )
 
     subparsers = parser.add_subparsers(title="Commands", dest="command", required=True)
-
-    threshold_arguments = THRESHOLD_ARGUMENTS
 
     # Config subparser
     config_subparser = subparsers.add_parser(
@@ -997,18 +869,14 @@ def main() -> None:
         "tag",
         help="Run AutoTag of PDF document.",
     )
-    tagging_arguments = [
-        "name",
-        "key",
-        "input",
-        "output",
-        "password",
-        "model",
-        "zoom",
-        "process_formula",
-        "process_table",
-    ]
-    set_arguments(autotag_subparser, tagging_arguments + threshold_arguments, True, "PDF", "PDF")
+    set_arguments(
+        autotag_subparser,
+        ["name", "key", "input", "output", "password", "params"],
+        True,
+        "PDF",
+        "PDF",
+        "Path to JSON file with parameters model, zoom, process_formula, process_table and threshold_*.",
+    )
     autotag_subparser.set_defaults(func=run_autotag_subcommand)
 
     # Template subparser
@@ -1016,8 +884,14 @@ def main() -> None:
         "template",
         help="Create layout template JSON.",
     )
-    template_arguments = ["name", "key", "input", "output", "password", "model", "zoom", "process_table"]
-    set_arguments(template_subparser, template_arguments + threshold_arguments, True, "PDF", "JSON")
+    set_arguments(
+        template_subparser,
+        ["name", "key", "input", "output", "password", "params"],
+        True,
+        "PDF",
+        "JSON",
+        "Path to JSON file with parameters model, zoom, process_table and threshold_*.",
+    )
     template_subparser.set_defaults(func=run_template_subcommand)
 
     # MathML subparser
@@ -1028,10 +902,11 @@ def main() -> None:
     mathml_subparser = subparsers.add_parser("mathml", help=mathml_help)
     set_arguments(
         mathml_subparser,
-        ["name", "key", "input", "output", "password", "params", "overwrite"],
+        ["name", "key", "input", "output", "password", "params"],
         True,
         "PDF or IMG",
         "PDF or XML",
+        "Path to JSON file with parameters tag_names and overwrite (required for PDF → PDF).",
     )
     mathml_subparser.set_defaults(func=run_mathml_subcommand)
 
