@@ -81,9 +81,36 @@ jobs:
           docker buildx imagetools create -t ${{ env.DOCKER_HUB_NAMESPACE }}/${{ env.DOCKER_HUB_REPOSITORY }}:latest \
             ${{ env.DOCKER_HUB_NAMESPACE }}/${{ env.DOCKER_HUB_REPOSITORY }}:${{ env.tag }}
 
+      # Since the one.com migration in Dec 2026 the FTP login starts in users/cci2vu71d_ftp,
+      # not in the web root, so the web root folder is given as an absolute path (%2F makes curl
+      # treat it as absolute). There is no --ftp-create-dirs: a wrong folder must fail, not be
+      # created. Same as src/upload_feed.sh in pdfix-version-updates.
       - name: Upload to FTP
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: /customers/9/7/1/cci2vu71d/webroots/www/update-service/v1/actions/${{ env.DOCKER_HUB_NAMESPACE }}/${{ env.DOCKER_HUB_REPOSITORY }}
+          PUBLIC_URL: https://pdfix.net/update-service/v1/actions/${{ env.DOCKER_HUB_NAMESPACE }}/${{ env.DOCKER_HUB_REPOSITORY }}/config.json
         run: |
-          curl -T config.json ftp.pdfix.net/update-service/v1/actions/${{ env.DOCKER_HUB_NAMESPACE }}/${{ env.DOCKER_HUB_REPOSITORY }}/config.json --user "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" --ftp-create-dirs
+          echo "Uploading config.json to ${FTP_DIR}/config.json"
+          curl --silent --show-error -T config.json \
+            --user "${FTP_USERNAME}:${FTP_PASSWORD}" \
+            "ftp://ftp.pdfix.net/%2F${FTP_DIR#/}/config.json"
+
+          expected="$(sha256sum config.json | cut -d' ' -f1)"
+          for attempt in 1 2 3 4 5 6; do
+            served="$(curl --silent --show-error --fail -H 'Cache-Control: no-cache' \
+              "${PUBLIC_URL}?nocache=$(date +%s%N)" | sha256sum | cut -d' ' -f1)" || served=""
+            if [[ "$served" == "$expected" ]]; then
+              echo "Verified: ${PUBLIC_URL} serves the uploaded file."
+              exit 0
+            fi
+            echo "Attempt ${attempt}: ${PUBLIC_URL} does not serve the uploaded file yet."
+            sleep 10
+          done
+
+          echo "::error::${PUBLIC_URL} does not serve the uploaded file. The upload went to a folder the web server does not read (check the FTP web root path)."
+          exit 1
 
       - name: Prepare directory for versions repository
         run: mkdir -p pdfix-version-updates
